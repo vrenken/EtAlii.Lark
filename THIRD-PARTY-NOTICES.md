@@ -1,6 +1,6 @@
 # Third-party notices
 
-The EtAlii.Lark packages are ports of [Lark](https://github.com/lark-parser/lark) to .NET, Rust and TypeScript. They contain code translated from Lark,
+The EtAlii.Lark packages are ports of [Lark](https://github.com/lark-parser/lark) to .NET, Rust, TypeScript and Java. They contain code translated from Lark,
 the grammars `common.lark`, `lark.lark`, `python.lark` and `unicode.lark`, and tests and test grammars ported from
 Lark's test suite. Lark is distributed under the MIT license:
 
@@ -24,3 +24,10 @@ COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
+
+## ADP grammars
+
+The conformance suite's test grammars in `conformance/grammars/adp/` are copies of grammars of
+[etalii-adp/etalii.adp](https://github.com/etalii-adp/etalii.adp), and the inputs of `conformance/sources/adp.json` are
+fixture bodies and examples of the same repository. They are distributed under the Apache License 2.0, Copyright ©
+Peter Vrenken 2026, and are used here as test data only; no package contains them.

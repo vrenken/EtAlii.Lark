@@ -1,0 +1,357 @@
+{
+  "cases": [
+    {
+      "grammar_file": "grammars/adp/structurizr.lark",
+      "options": {
+        "parser": "lalr",
+        "lexer": "contextual",
+        "strict": true,
+        "start": [
+          "start",
+          "unit"
+        ]
+      },
+      "inputs": [
+        {
+          "input": "workspace \"Absent arguments\" {\n    model {\n        s = softwareSystem \"S\" {\n            web = container \"Web\" // c\n            api = container \"API\" \"\"\n        }\n    }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "workspace \"Shop\" {\n    model {\n        shop = softwareSystem \"Shop\" \"Sells things.\"\n    }\n    views {\n        systemContext shop \"context\" {\n            include *\n        }\n    }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "workspace \"Block comments\" {\n    model {\n        /* before */ t = softwareSystem \"Other\" \"Another system.\" /* after */\n        u = person \"User\" \"A user.\" /* an inline block comment */\n        /*\n        hidden = person \"Hidden\" \"Declared inside a block comment.\"\n        u -> hidden \"Inside the comment\" {\n        */\n        s = softwareSystem \"System\" \"A system.\" /* a brace { inside a comment */\n        s -> t \"Calls\" /* between */ \"HTTPS\"\n        u -> s \"Uses\" \"HTTPS\"\n    }\n    views {\n        systemLandscape \"landscape\" {\n            include *\n        }\n    }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "// a line comment before the workspace\n# a hash comment, which the DSL also accepts\n/*\n * a block comment spanning lines\n */\nworkspace \"Comments\" \"Every comment form the DSL actually accepts.\" {\n\n    model { // trailing a brace is legal\n        # hash comment inside the model\n        // Trailing a declaration is NOT: the real parser reads the comment as extra\n        // arguments and refuses the line. ADP accepts it anyway, which is harmless -\n        // a reader that takes more than the writer emits - but the corpus must not\n        // claim the format allows something it does not.\n        u = person \"User\" \"A user.\"\n        /* block comment between elements */\n        s = softwareSystem \"System\" \"A system.\" {\n            web = container \"Web App\" \"Serves pages.\" \"React\"\n            db = container \"Database\" \"Stores things.\" \"PostgreSQL\"\n            web -> db \"Reads from and writes to\" \"SQL/TCP\"\n        }\n        u -> web \"Visits\" \"HTTPS\"\n    }\n\n    views {\n        systemContext s \"context\" {\n            include *\n        }\n        container s \"containers\" {\n            include *\n        }\n    }\n\n}\n// a trailing comment after the closing brace\n",
+          "start": "start"
+        },
+        {
+          "input": "workspace \"Escaped \\\"quotes\\\"\" {\n    model {\n        u = person \"The \\\"user\\\"\" \"Says \\\"hello\\\".\"\n        s = softwareSystem \"System\" \"A path C:\\temp and a \\\"quote\\\".\"\n        u -> s \"Says \\\"hi\\\"\" \"HTTP \\\"S\\\"\"\n    }\n    views {\n        systemContext s \"context\" {\n            include *\n        }\n    }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "workspace \"Tags\" {\n    model {\n        s = softwareSystem \"System\" \"A system.\" \"Core\" {\n            tags \"Extra\" \"More\"\n            web = container \"Web\"\n            tags \"Last, Least\"\n        }\n    }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "workspace \"Keyword prefixes\" {\n    model {\n        grouped = person \"Grouped\" \"Its identifier starts with group.\"\n        components = softwareSystem \"Components\" \"Its identifier starts with component.\" {\n            persons = container \"Persons\" \"Its identifier starts with person.\" \"Go\"\n        }\n        GROUP \"A group\" {\n            modelled = container \"Modelled\" \"Its identifier starts with model.\" \"Go\"\n        }\n    }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "workspace \"Sidecar keys\" {\n    model {\n        alpha = softwareSystem \"Alpha\" \"First.\"\n        beta = softwareSystem \"Beta\" \"Second.\"\n        alpha -> beta \"Calls\" \"HTTPS\"\n    }\n    views {\n        systemLandscape \"Landscape\" {\n            include *\n        }\n    }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "workspace \"Shop\" {\n    model {\n        customer = person \"Customer\" \"Buys things.\"\n        shop = softwareSystem \"Shop\" \"Sells things.\"\n        customer -> shop \"Buys from\"\n        !include extras.dsl\n    }\n    views {\n        container shop \"containers\" {\n            include *\n            autoLayout lr\n        }\n    }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "workspace \"Parents\" {\n    model {\n        p = person \"User\" \"A user.\" {\n            inside = container \"Inside\" \"Under a person.\" \"Go\"\n        }\n        s = softwareSystem \"System\" \"A system.\" {\n            api = container \"API\" \"Answers.\" \"Go\" {\n                db = component \"Store\" \"Keeps.\" \"SQL\"\n            }\n        }\n        group \"A group\" {\n            loose = container \"Loose\" \"In a group.\" \"Go\"\n        }\n    }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "workspace \"Edges\" {\n    model {\n        u = person \"User\"\n    }\n}\n}\nthis is not a workspace\n/* never closed\ns = softwareSystem \"S\"\n",
+          "start": "start"
+        },
+        {
+          "input": "workspace \"Unbalanced\" {\n    model {\n        u = person \"User\" \"A user.\"\n        broken = person\n        s = softwareSystem \"System\" \"A system.\" {\n            web = container \"Web\" \"Serves.\" \"React\"\n        u -> web \"Visits\" \"HTTPS\"\n    }\n    views {\n        container s \"containers\" {\n            include *\n        }\n",
+          "start": "start"
+        },
+        {
+          "input": "// a line comment before the workspace\n# a hash comment, which the DSL also accepts\n/*\n * a block comment spanning lines\n */\nworkspace \"Comments\" \"Every comment form the DSL actually accepts.\" {\n\n    model { // trailing a brace is legal\n        # hash comment inside the model\n        // Trailing a declaration is NOT: the real parser reads the comment as extra\n        // arguments and refuses the line. ADP accepts it anyway, which is harmless -\n        // a reader that takes more than the writer emits - but the corpus must not\n        // claim the format allows something it does not.\n        u = person \"User\" \"A user.\"\n        /* block comment between elements */\n        s = softwareSystem \"System\" \"A system.\" {\n            web = container \"Web App\" \"Serves pages.\" \"React\"\n            db = container \"Database\" \"Stores things.\" \"PostgreSQL\"\n            web -> db \"Reads from and writes to\" \"SQL/TCP\"\n        }\n        u -> web \"Visits\" \"HTTPS\"\n    }\n\n    views {\n        systemContext s \"context\" {\n            include *\n        }\n        container s \"containers\" {\n            include *\n        }\n    }\n\n}\n// a trailing comment after the closing brace\n",
+          "start": "start"
+        },
+        {
+          "input": "workspace \"Sourceless\" {\n    model {\n        u = person \"User\" \"A user.\" {\n            -> s \"Uses\" \"HTTPS\"\n        }\n        s = softwareSystem \"System\" \"A system.\" {\n            web = container \"Web\" \"Serves.\" \"React\" {\n                -> api \"Calls\" \"JSON\"\n            }\n            api = container \"API\" \"Answers.\" \"Kotlin\"\n        }\n        person \"Nameless\" \"Has no identifier.\" {\n            -> s \"Uses\"\n        }\n        u -> web \"Visits\"\n    }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "workspace \"Tags in a block\" {\n    model {\n        u = person \"User\" \"A user.\" \"Internal\"\n        ext = softwareSystem \"Partner\" \"Someone else's system.\" {\n            tags \"External\"\n        }\n        s = softwareSystem \"System\" \"A system.\" \"Core\" {\n            db = container \"Store\" \"Keeps things.\" \"PostgreSQL\" {\n                tags \"Database\" \"Existing System\"\n            }\n            tags \"Extra, More\"\n        }\n        u -> s \"Uses\" \"HTTPS\"\n        s -> ext \"Calls\" \"HTTPS\"\n        u -> db \"Reads\" \"SQL\"\n    }\n    views {\n        systemContext s \"context\" {\n            include *\n        }\n        container s \"containers\" {\n            include *\n        }\n    }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "workspace \"Trailing comments\" { // after the workspace brace\n    model { # after the model brace\n        u = person \"User\" \"A user.\" // after a whole declaration\n        s = softwareSystem \"System\" \"A system.\" { // after an element's brace\n            web = container \"Web\" { # a container with a block and nothing else\n            }\n            api = container \"API\" \"Serves.\" // no technology yet\n        }\n        t = softwareSystem \"Partner\" // no description yet\n        h = softwareSystem \"Hash # inside\" \"See http://example.com//path\" # marks inside quotes\n        u -> s \"Uses\" // no technology yet\n        s -> t \"Calls\" \"HTTPS\" # after a whole relationship\n    }\n    views { // after the views brace\n        systemLandscape \"landscape\" { // after a view's brace\n            include * // after include\n        }\n        container s \"containers\" {\n            include * # after include\n            autoLayout lr // after autoLayout\n        }\n    }\n} // after the closing brace\n",
+          "start": "start"
+        },
+        {
+          "input": "workspace \"View statements\" {\n    model {\n        u = person \"User\" \"A user.\"\n        s = softwareSystem \"System\" \"A system.\" {\n            web = container \"Web\" \"Serves.\" \"React\"\n            api = container \"API\" \"Answers.\" \"Kotlin\"\n            db = container \"Store\" \"Keeps.\" \"PostgreSQL\"\n        }\n        u -> web \"Visits\" \"HTTPS\"\n        web -> api \"Calls\" \"JSON\"\n        api -> db \"Reads\" \"SQL\"\n    }\n    views {\n        container s \"titled\" {\n            title \"A title the document declares\"\n            include *\n            exclude db\n            autoLayout tb 300 150\n        }\n        container s \"named\" {\n            include web api\n            include u\n        }\n        dynamic s \"steps\" {\n            title \"Numbered steps\"\n            u -> web \"Visits\"\n            web -> api \"Calls\"\n            api -> db\n            autoLayout lr\n        }\n    }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "workspace \"Views without keys\" {\n    model {\n        u = person \"User\" \"A user.\"\n        s = softwareSystem \"System\" \"A system.\" {\n            web = container \"Web\" \"Serves.\" \"React\" {\n                c = component \"Controller\" \"Handles.\" \"Spring\"\n            }\n        }\n        u -> c \"Uses\" \"HTTPS\"\n        deploymentEnvironment \"Live\" {\n            deploymentNode \"Server\" \"A box.\" \"Linux\" {\n                containerInstance web\n            }\n        }\n    }\n    views {\n        systemLandscape {\n            include *\n        }\n        systemContext s {\n            include *\n        }\n        container s \"containers\" \"A key and a description.\" {\n            include *\n        }\n        component web {\n            include *\n        }\n        dynamic s {\n            u -> c \"Uses\"\n        }\n        deployment s \"Live\" {\n            include *\n        }\n        deployment * \"Live\" \"everywhere\" \"Every system, live.\" {\n            include *\n        }\n    }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "workspace {\n}",
+          "start": "unit"
+        }
+      ]
+    },
+    {
+      "grammar_file": "grammars/adp/wardley-map.lark",
+      "options": {
+        "parser": "lalr",
+        "lexer": "contextual",
+        "strict": true,
+        "start": [
+          "start",
+          "unit"
+        ]
+      },
+      "inputs": [
+        {
+          "input": "title Annotations and labels\nanchor Customer [0.95, 0.63]\n\ncomponent Cup of Tea [0.79, 0.61] label [-30, 12]\ncomponent Kettle [0.43, 0.35] label [-57, 4]\ncomponent Power [0.10, 0.70] label [-27, 20]\n\nCustomer->Cup of Tea\nCup of Tea->Kettle\nKettle->Power\n\n// One numbered annotation pinned in two places. Requirement 6.8 says a one-element-one-position\n// model does not express this directly, and that none of the positions may be lost.\nannotation 1 [[0.43,0.49],[0.08,0.79]] Standardising power allows for standardised kettles\nannotation 2 [0.48, 0.85] A single-position annotation, for contrast\nannotations [0.60, 0.02]\n\nnote Tea is the point of all this [0.22, 0.30]\n",
+          "start": "start"
+        },
+        {
+          "input": "title Brace ending {\nanchor User [0.9, 0.5]\ncomponent Kettle [0.5, 0.4] // opens nothing {\nUser->Kettle; heats the water {\ncomponent Power [0.1, 0.7]\n{\nKettle->Power\n}\nnote Lid { on [0.3, 0.3]\n",
+          "start": "start"
+        },
+        {
+          "input": "// A comment before the title.\ntitle Comments everywhere\n\n// A comment between the title and the first element.\nanchor Customer [0.95, 0.63]\ncomponent Cup of Tea [0.79, 0.61] // a trailing comment on an element\n\n// A comment between elements, with a blank line either side.\n\ncomponent Kettle [0.43, 0.35]\n\nCustomer->Cup of Tea // a trailing comment on a link\n// A comment between two links.\nCup of Tea->Kettle\n\n// A comment at the end of the file.\n",
+          "start": "start"
+        },
+        {
+          "input": "title Trailing comments // after the title\nanchor User [0.95, 0.5] // after an anchor\ncomponent Kettle [0.5, 0.4] inertia // (market) inside a comment\ncomponent Power [0.1, 0.7] (build) // after a decorator\nsubmap Grid [0.2, 0.8] url(gridMap) // after a url reference\nurl gridMap [https://example.com/grid.owm] // after an address with a scheme\nUser->Kettle // after a link\nKettle->Power; it needs power // after a context\nevolve Kettle 0.7 // after an evolve\nnote A note [0.3, 0.3] // after a note\npipeline Kettle // after a pipeline\n{\n    component Electric [0.6] // after a pipeline component, indented by four\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "title Duplicate names\nanchor Business [0.95, 0.63]\ncomponent Kettle [0.43, 0.35]\ncomponent Power [0.1, 0.7]\nBusiness->Kettle\ncomponent Kettle [0.40, 0.55]\nKettle->Power\nevolve Kettle 0.62\npipeline Kettle\n{\n  component Electric Kettle [0.6]\n}\ncomponent Power [0.2, 0.75]\n",
+          "start": "start"
+        },
+        {
+          "input": "title Same key twice\nanchor User [0.95, 0.5]\ncomponent Tea [0.8, 0.3]\ncomponent Tea [0.6, 0.5]\ncomponent Tea [0.4, 0.7]\ncomponent Tea 2 [0.2, 0.6]\nUser->Tea\nUser->Tea\nevolve Tea 0.8\npipeline Tea\n{\n  component Leaf [0.4]\n}\nnote Same words [0.3, 0.2]\nnote Same words [0.5, 0.2]\n",
+          "start": "start"
+        },
+        {
+          "input": "title Annotations and labels\nanchor Customer [0.95, 0.63]\n\ncomponent Cup of Tea [0.79, 0.61] label [-30, 12]\ncomponent Kettle [0.4291, 0.2928] label [-57, 4]\ncomponent Power [0.10, 0.70] label [-27, 20]\n\nCustomer->Cup of Tea\nCup of Tea->Kettle\nKettle->Power\n\n// One numbered annotation pinned in two places. Requirement 6.8 says a one-element-one-position\n// model does not express this directly, and that none of the positions may be lost.\nannotation 1 [[0.43,0.49],[0.08,0.79]] Standardising power allows for standardised kettles\nannotation 2 [0.48, 0.85] A single-position annotation, for contrast\nannotations [0.60, 0.02]\n\nnote Tea is the point of all this [0.22, 0.30]\n",
+          "start": "start"
+        },
+        {
+          "input": "title Pipelines in both forms\nanchor Customer [0.95, 0.63]\n\n// The current, nested form: children carry an evolution position only, and take their\n// visibility from the parent (Requirement 5.4).\ncomponent Kettle [0.43, 0.35]\npipeline Kettle\n{\n  component Campfire Kettle [0.15]\n  component Electric Kettle [0.63]\n}\n\n// The legacy two-coordinate form. Requirement 3.2 says a map written this way is written\n// back this way, rather than being silently upgraded to the nested form.\ncomponent Power [0.10, 0.70]\npipeline Power [0.30, 0.85]\n\n// An empty pipeline, which the parser tolerates during map construction.\ncomponent Water [0.38, 0.82]\npipeline Water\n{\n}\n\nCustomer->Kettle\nKettle->Power\nKettle->Water\n",
+          "start": "start"
+        },
+        {
+          "input": "title Annotations and labels\nanchor Customer [0.95, 0.63]\n\ncomponent Cup of Tea [0.79, 0.61] label [-30, 12]\ncomponent Kettle [0.4291, 0.2928] label [-57, 4]\ncomponent Power [0.10, 0.70] label [-27, 20]\n\nCustomer->Cup of Tea\nCup of Tea->Kettle\nKettle->Power\n\n// One numbered annotation pinned in two places. Requirement 6.8 says a one-element-one-position\n// model does not express this directly, and that none of the positions may be lost.\nannotation 1 [[0.43,0.49],[0.08,0.79]] Standardising power allows for standardised kettles\nannotation 2 [0.48, 0.85] A single-position annotation, for contrast\nannotations [0.60, 0.02]\n\nnote Tea is the point of all this [0.22, 0.30]\n",
+          "start": "start"
+        },
+        {
+          "input": "title Strategy vocabulary\nsize [900,700]\n\nanchor Customer [0.95, 0.63]\n\ncomponent Order Portal [0.85, 0.42]\ncomponent Payment [0.70, 0.72] (buy)\ncomponent Fraud Scoring [0.6626, 0.2824] (build)\ncomponent Ledger [0.48, 0.55] (outsource)\ncomponent Datacentre [0.15, 0.55] inertia\ncomponent Card Networks [0.66, 0.88] (market)\ncomponent Partner Plugins [0.40, 0.47] (ecosystem)\n\nCustomer->Order Portal\nOrder Portal->Payment\nOrder Portal->Fraud Scoring\nPayment->Card Networks\nPayment->Ledger\nFraud Scoring+>Ledger\nLedger->Datacentre\nOrder Portal->Partner Plugins; via the plugin SDK\n\nevolve Fraud Scoring 0.72\nevolve Datacentre->Cloud Hosting 0.83\n\npioneers [0.30, 0.20, 0.55, 0.45]\nsettlers [0.55, 0.45, 0.80, 0.70]\ntownplanners [0.15, 0.70, 0.45, 0.95]\n\naccelerator Regulatory pressure [0.70, 0.60]\ndeaccelerator Legacy contracts [0.45, 0.30]\n\nnote Renewal is due in March [0.22, 0.30]\n",
+          "start": "start"
+        },
+        {
+          "input": "title Decorators\nanchor User [0.95, 0.5]\ncomponent Everything [0.8, 0.5] (market) (ecosystem) (build) (buy) (outsource)\ncomponent Unknown [0.7, 0.4] (someDecoratorFromLater)\ncomponent Repeated [0.6, 0.3] (build) (build)\ncomponent Reordered [0.5, 0.6] (outsource) inertia (market)\ncomponent Plain [0.4, 0.7]\nUser->Everything\n",
+          "start": "start"
+        },
+        {
+          "input": "title Lenient trailer\nanchor User [0.95, 0.5]\ncomponent Ordered [0.8, 0.3] (build) label [-30, 12] inertia label [4, 4]\ncomponent Milk [0.3, 0.6]\ncomponent Spaced [0.7,0.4]  label[ 5 , -7 ]( market )\nCOMPONENT Shouted [0.6, 0.5]\ncomponent Glued [0.5, 0.6] inertia(buy)\ncomponent Linked [0.4, 0.7] url( linkedMap ) (ecosystem)\ncomponent Lookalike [0.3, 0.8] inertial\nComponent Cased [0.2, 0.2] INERTIA (Outsource)\nurl linkedMap [linked.owm]\nUser->Ordered\n",
+          "start": "start"
+        },
+        {
+          "input": "title Lenient trailer\nanchor User [0.95, 0.5]\ncomponent Ordered [0.8, 0.3] (build) label [-30, 12] inertia\ncomponent Spaced [0.7,0.4]  label[ 5 , -7 ]( market )\nCOMPONENT Shouted [0.6, 0.5]\ncomponent Glued [0.5, 0.6] inertia(buy)\ncomponent Linked [0.4, 0.7] url( linkedMap ) (ecosystem)\ncomponent Lookalike [0.3, 0.8] inertial\nComponent Cased [0.2, 0.2] INERTIA (Outsource)\nurl linkedMap [linked.owm]\nUser->Ordered\n",
+          "start": "start"
+        },
+        {
+          "input": "title Unclosed pipeline\nanchor User [0.9, 0.5]\ncomponent Kettle [0.5, 0.4]\nUser->Kettle\npipeline Kettle\n{\n  component Electric [0.6]\n  component Gas [0.3]\ncomponent Power [0.1, 0.7]\nKettle->Power\n",
+          "start": "start"
+        },
+        {
+          "input": "component Tea [0.9, 0.2]",
+          "start": "unit"
+        }
+      ]
+    },
+    {
+      "grammar_file": "grammars/adp/w3c-turtle.lark",
+      "options": {
+        "parser": "lalr",
+        "lexer": "contextual",
+        "strict": true,
+        "start": [
+          "turtle_doc",
+          "statement"
+        ]
+      },
+      "inputs": [
+        {
+          "input": "@prefix ex: <http://example.org/> .\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n\nex:alice rdfs:label \"Alice\" .\nex:broken rdfs:label \"no end .\nex:bob rdfs:label \"Bob\" .\n",
+          "start": "turtle_doc"
+        },
+        {
+          "input": "@prefix ex: <http://example.org/> .\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n\n# People\nex:alice a ex:Person ;\n    rdfs:label \"Alice\" ;\n    ex:knows ex:bob .\n\nex:bob rdfs:label \"Bob\" .  # kept\n\n[] ex:note \"not bound\" .\n",
+          "start": "turtle_doc"
+        },
+        {
+          "input": "@prefix ex: <http://example.org/> .\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\nPREFIX xsd: <http://www.w3.org/2001/XMLSchema#>\n\nex:a a ex:T ;\n    rdfs:label \"A \\\"one\\\"\"@en ;\n    ex:n 42 , \"4.5\"^^xsd:decimal ;\n    ex:b [ ex:c _:x ] ;\n    ex:l ( ex:d \"e\" ) .\n_:x ex:e () .\n",
+          "start": "turtle_doc"
+        },
+        {
+          "input": "@prefix ex: <http://example.org/> .",
+          "start": "statement"
+        }
+      ]
+    },
+    {
+      "grammar_file": "grammars/adp/atd.flat.lark",
+      "options": {
+        "parser": "lalr",
+        "lexer": "contextual",
+        "strict": true,
+        "start": "start"
+      },
+      "inputs": [
+        {
+          "input": "atd 0.1\n\n/// People and systems in a Structurizr-like workspace: the `blocks` family, whose statements open and close blocks\n/// (FBL's `structurizr.fbl`, trimmed).\ndiagram example/landscape version \"0.1.0\" {\n  label \"System landscape\"\n\n  model {\n    element Person {\n      attribute name: string required\n      attribute description: text\n      labelAttribute: name\n    }\n    element System {\n      attribute name: string required\n      attribute description: text\n      labelAttribute: name\n    }\n    relation Uses from Person, System to System {\n      attribute description: string\n    }\n  }\n\n  notation {\n    node Person { shape person  label @name }\n    node System { shape rect  label @name }\n    edge Uses { label @description  marker target arrow }\n  }\n\n  binding workspace family blocks {\n    label \"Workspace\"\n    claims { extensions: [\".dsl\"], origins: [\"example/landscape\"] }\n    comment: r\"^\\s*(#|//)\"\n    text { newline: lf, indent: 4, finalNewline: true }\n\n    block workspace line r\"^workspace\\s*\\{\\s*$\" { within: [\"^\"], caseInsensitive: true }\n    block model line r\"^model\\s*\\{\\s*$\" { within: [workspace], caseInsensitive: true }\n\n    element Person as person line r\"^(?<id>[A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*person\\s+\\x22(?<name>[^\\x22]*)\\x22(?:\\s+\\x22(?<description>[^\\x22]*)\\x22)?\\s*$\" {\n      within model\n      id from group \"id\"\n      attribute name from group \"name\"\n      attribute description from group \"description\" { empty: remove }\n      insert { place: after-last, emit: \"{id} = person \\\"{name}\\\"\" }\n      remove {}\n    }\n\n    element System as system line r\"^(?<id>[A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*softwareSystem\\s+\\x22(?<name>[^\\x22]*)\\x22(?:\\s+\\x22(?<description>[^\\x22]*)\\x22)?\\s*$\" {\n      within model\n      id from group \"id\"\n      attribute name from group \"name\"\n      attribute description from group \"description\" { empty: remove }\n      insert { place: after-last, emit: \"{id} = softwareSystem \\\"{name}\\\"\" }\n      remove {}\n    }\n\n    relation Uses as uses line r\"^(?<source>[A-Za-z_][A-Za-z0-9_]*)\\s*->\\s*(?<target>[A-Za-z_][A-Za-z0-9_]*)(?:\\s+\\x22(?<description>[^\\x22]*)\\x22)?\\s*$\" {\n      within model\n      source from group \"source\"\n      target from group \"target\"\n      attribute description from group \"description\" { empty: remove }\n      insert { place: after-last, emit: \"{source} -> {target}[ \\\"{description}\\\"]\" }\n      remove {}\n    }\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// Resources and the properties between them in a Turtle file, read and written by the capability `reader.turtle`:\n/// the persistence plugin's contract (FBL §11) as a binding's family. The grammar family replaces it for W3C RDF\n/// in a later batch.\ndiagram example/resource-graph version \"0.1.0\" {\n  label \"Resource graph\"\n  requires capability reader.turtle@^1\n\n  model {\n    element Resource {\n      attribute iri: string required\n      attribute label: string\n      labelAttribute: label\n    }\n    relation Property from Resource to Resource {\n      attribute predicate: string required\n    }\n  }\n\n  notation {\n    node Resource { shape ellipse  label (has(self.label) ? self.label : self.iri) }\n    edge Property { label @predicate  marker target arrow }\n  }\n\n  binding turtle family capability reader.turtle {\n    label \"Turtle\"\n    claims { extensions: [\".ttl\"], origins: [\"example/resource-graph\"] }\n    body { kind: file }\n    text { newline: lf, finalNewline: true }\n    args: { prefixes: keep }\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// Prefixes and labelled resources in Turtle: the `grammar` family of FBL 0.9 (FBL §4.9, ATD §11.9), whose binding\n/// carries Turtle's grammar (`w3c-turtle.lark` beside FBL's example, inline here) and maps the nodes of its parse tree\n/// to elements. A statement that does not parse is skipped to its `.`, with a finding at its line, and the rest of the\n/// body is read.\ndiagram example/turtle-resources version \"0.1.0\" {\n  label \"Turtle resources\"\n\n  model {\n    element Prefix {\n      attribute name: string required\n      attribute iri: string required\n      labelAttribute: name\n    }\n    element Resource {\n      attribute label: string\n      labelAttribute: label\n    }\n  }\n\n  notation {\n    node Prefix { shape rect  label @name }\n    node Resource { shape roundedRect  label @label }\n  }\n\n  binding turtle family grammar {\n    label \"Turtle\"\n    claims { extensions: [\".ttl\"], origins: [\"example/turtle-resources\"] }\n    body { kind: file, start: turtle_doc, recover: { unit: statement, sync: [\".\"] } }\n    text { newline: lf, indent: 4, finalNewline: true }\n\n    grammar {\n      turtle_doc: statement*\n\n      statement: directive\n               | triples \".\" -> triples_statement\n\n      ?directive: prefix_id | base | sparql_prefix | sparql_base\n      prefix_id: \"@prefix\" PNAME_NS IRIREF \".\"\n      base: \"@base\" IRIREF \".\"\n      sparql_prefix: SPARQL_PREFIX PNAME_NS IRIREF\n      sparql_base: SPARQL_BASE IRIREF\n\n      triples: subject predicate_object_list\n             | blank_node_property_list [predicate_object_list]\n      predicate_object_list: predicate_object (\";\" [predicate_object])*\n      predicate_object: verb object_list\n      object_list: object (\",\" object)*\n      verb: iri\n          | \"a\"\n      subject: iri | blank_node | collection\n      object: iri | blank_node | collection | blank_node_property_list | literal\n      ?literal: rdf_literal | numeric_literal | boolean_literal\n      blank_node_property_list: \"[\" predicate_object_list \"]\"\n      collection: \"(\" object* \")\"\n      numeric_literal: INTEGER | DECIMAL | DOUBLE\n      rdf_literal: string [LANGTAG | \"^^\" iri]\n      boolean_literal: \"true\" | \"false\"\n      string: STRING_LITERAL_QUOTE | STRING_LITERAL_SINGLE_QUOTE | STRING_LITERAL_LONG_SINGLE_QUOTE | STRING_LITERAL_LONG_QUOTE\n      iri: IRIREF | PNAME_LN | PNAME_NS\n      blank_node: BLANK_NODE_LABEL | ANON\n\n      SPARQL_PREFIX: /[Pp][Rr][Ee][Ff][Ii][Xx]/\n      SPARQL_BASE: /[Bb][Aa][Ss][Ee]/\n      IRIREF: /<([^<>\"{}|^`\\\\ \\t\\n\\r]|\\\\u[0-9A-Fa-f]{4}|\\\\U[0-9A-Fa-f]{8})*>/\n      PNAME_NS: PN_PREFIX? \":\"\n      PNAME_LN: PNAME_NS PN_LOCAL\n      BLANK_NODE_LABEL: \"_:\" (PN_CHARS_U | /[0-9]/) ((PN_CHARS | \".\")* PN_CHARS)?\n      LANGTAG: /@[a-zA-Z]+(-[a-zA-Z0-9]+)*/\n      INTEGER: /[+-]?[0-9]+/\n      DECIMAL: /[+-]?[0-9]*\\.[0-9]+/\n      DOUBLE: /[+-]?([0-9]+\\.[0-9]*[eE][+-]?[0-9]+|\\.[0-9]+[eE][+-]?[0-9]+|[0-9]+[eE][+-]?[0-9]+)/\n      STRING_LITERAL_QUOTE: /\"([^\"\\\\\\n\\r]|\\\\[tbnrf\"'\\\\]|\\\\u[0-9A-Fa-f]{4}|\\\\U[0-9A-Fa-f]{8})*\"/\n      STRING_LITERAL_SINGLE_QUOTE: /'([^'\\\\\\n\\r]|\\\\[tbnrf\"'\\\\]|\\\\u[0-9A-Fa-f]{4}|\\\\U[0-9A-Fa-f]{8})*'/\n      STRING_LITERAL_LONG_SINGLE_QUOTE: /'''(('|'')?([^'\\\\]|\\\\[tbnrf\"'\\\\]|\\\\u[0-9A-Fa-f]{4}|\\\\U[0-9A-Fa-f]{8}))*'''/\n      STRING_LITERAL_LONG_QUOTE: /\"\"\"((\"|\"\")?([^\"\\\\]|\\\\[tbnrf\"'\\\\]|\\\\u[0-9A-Fa-f]{4}|\\\\U[0-9A-Fa-f]{8}))*\"\"\"/\n      ANON: /\\[[ \\t\\r\\n]*\\]/\n\n      PN_CHARS_BASE: /[A-Za-zÀ-ÖØ-öø-˿Ͱ-ͽͿ-῿⁰-↏Ⰰ-⿯、-퟿豈-﷏ﷰ-�]/\n      PN_CHARS_U: PN_CHARS_BASE | \"_\"\n      PN_CHARS: PN_CHARS_U | /[-0-9·̀-ͯ‿-⁀]/\n      PN_PREFIX: PN_CHARS_BASE ((PN_CHARS | \".\")* PN_CHARS)?\n      PN_LOCAL: (PN_CHARS_U | \":\" | /[0-9]/ | PLX) ((PN_CHARS | \".\" | \":\" | PLX)* (PN_CHARS | \":\" | PLX))?\n      PLX: /%[0-9A-Fa-f]{2}|\\\\[_~.!$&'()*+,;=\\/?#@%-]/\n\n      WS: /[ \\t\\r\\n]+/\n      COMMENT: /#[^\\r\\n]*/\n\n      %ignore WS\n      %ignore COMMENT\n    }\n\n    element Prefix as prefix at \"/statement/prefix_id\" {\n      id from node \"PNAME_NS\"\n      attribute name from node \"PNAME_NS\" { match: r\"(?<value>[^:]*):\" }\n      attribute iri from node \"IRIREF\" { match: r\"<(?<value>[^>]*)>\" }\n    }\n\n    element Resource as resource at \"/triples_statement\" {\n      when (entry.children[0].children[0].children[0].type == \"iri\")\n      id from node \"triples/subject\"\n      attribute label from node \"triples/predicate_object_list/predicate_object[verb='rdfs:label']/object_list/object/rdf_literal/string\" {\n        match: r'\"(?<value>(?:[^\"\\\\]|\\\\.)*)\"'\n      }\n      insert { place: after-last, emit: \"{id} rdfs:label \\\"{label}\\\" .\" }\n      remove {}\n    }\n\n    template \"@prefix ex: <http://example.org/> .\\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\\n\"\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// Tasks and their dependencies in a JSON file: the `json` family, with relations whose ends are references by id.\ndiagram example/task-graph version \"0.1.0\" {\n  label \"Task graph\"\n\n  model {\n    element Task {\n      attribute name: string required\n      attribute estimate: int default 1 { min: 0 }\n      labelAttribute: name\n    }\n    relation DependsOn from Task to Task { acyclic: true }\n  }\n\n  notation {\n    node Task { shape roundedRect  label @name }\n    edge DependsOn { marker target arrow }\n  }\n\n  layout {\n    default layered\n    algorithm layered { algorithm: layered, direction: right }\n  }\n\n  binding tasks family json {\n    label \"Task graph\"\n    claims { extensions: [\".tasks.json\"], origins: [\"example/task-graph\"] }\n    text { indent: 2, newline: lf, finalNewline: true }\n    header { key: \"tasks\", value: 1 }\n\n    element Task as task at \"/tasks/*\" {\n      id from key \"id\"\n      attribute name from key \"name\" { empty: refuse }\n      attribute estimate from key \"estimate\" { default: 1, read: typed }\n      insert { place: after-last, container: \"/tasks\", keys: [id, name, estimate] }\n      remove { cascade: [dependency] }\n    }\n\n    relation DependsOn as dependency at \"/tasks/*/after/*\" {\n      source from parent \"id\"\n      target from value (entry)\n      insert { place: after-last, container: \"after\", create: { at: end } }\n      remove { container: remove-when-empty }\n    }\n\n    template \"{ \\\"tasks\\\": 1, \\\"tasks\\\": [] }\\n\"\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// Variables and the links between them, one statement per line: the `lines` family, as the causal loop diagram's\n/// `.cld` files are read (FBL's `causal-loop-diagram.fbl`, trimmed).\ndiagram example/influence version \"0.1.0\" {\n  label \"Influence diagram\"\n\n  model {\n    element Variable {\n      attribute name: string required\n      attribute label: string\n      labelAttribute: name\n    }\n    element Link {\n      attribute from: Variable required\n      attribute to: Variable required\n    }\n    relation Influence from Variable to Variable {\n      derived: (diagram.nodes.filter(n, n.type == \"Link\").map(l, {'source': l.from, 'target': l.to}))\n    }\n  }\n\n  notation {\n    node Variable { shape ellipse  label @name }\n    edge Influence { line { routing: bezier }  marker target arrow }\n  }\n\n  binding cld family lines {\n    label \"Influence diagram\"\n    claims files \"*.cld\"\n    text { newline: crlf, finalNewline: true }\n    comment: r\"^\\s*#\"\n    unmatched: report\n\n    element Variable as variable line r\"^\\s*variable\\s+(?<name>[^\\s]+)(?:\\s+(?<label>\\x22[^\\x22]*\\x22))?\\s*$\" {\n      attribute name from group \"name\" { empty: refuse }\n      attribute label from group \"label\" { empty: remove }\n      insert { place: after-last, emit: \"variable {name}[ \\\"{label}\\\"]\" }\n      remove { cascade: [link] }\n    }\n\n    element Link as link line r\"^\\s*link\\s+(?<from>[^\\s]+)\\s+->\\s+(?<to>[^\\s]+)\\s*$\" {\n      attribute from from group \"from\" { references variable by name }\n      attribute to from group \"to\" { references variable by name }\n      insert { place: after-last, emit: \"link {from} -> {to}\" }\n      remove {}\n    }\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// Ideas branch from one central topic. A trimmed mind map, after DISL's example `mindmap.dis` and FBL's\n/// `mindmap.fbl`: one node type nested to any depth, read from and written to a Freeplane `.mm` file.\ndiagram freeplane/mindmap version \"0.1.0\" {\n  label \"Mind map\"\n  import \"mindmap.notation.atd\"\n  requires capability layout.twoSidedTree@^1\n\n  model {\n    /// A topic in the map. The one node without a parent is the central topic.\n    element Node {\n      label \"Node\"\n      attribute text: string default \"\" { label: \"Text\" order: 1 }\n      attribute notes: text default \"\" { markup: plain label: \"Notes\" order: 2 }\n      attribute link: string { label: \"Link\" order: 3 }\n      /// Freeplane's `FOLDED=\"true\"`: it seeds each viewer's fold state and is never written by ADP.\n      attribute folded: bool readonly default false { label: \"Collapsed\" group: \"View\" order: 4 }\n      attribute position: Side readonly { label: \"Side\" order: 5 }\n      contains Node ordered\n      labelAttribute: text\n    }\n\n    /// The line from a node to its parent; not stored, but derived for every node that has a parent.\n    relation Branch from Node to Node {\n      directed: true\n      allowSelfLoops: false\n      allowParallel: false\n      acyclic: true\n      derived: (diagram.nodes.filter(n, n.parent != null).map(n, {'source': n.parent, 'target': n}))\n    }\n\n    /// Freeplane's `POSITION` on a first-level node: the side of the central topic its branch is drawn on.\n    enum Side {\n      right { label: \"Right (Freeplane 1.11)\" }\n      left { label: \"Left (Freeplane 1.11)\" }\n      bottom_or_right { label: \"Right (Freeplane 1.12)\" }\n      top_or_left { label: \"Left (Freeplane 1.12)\" }\n    }\n  }\n\n  constraints {\n    builtin std.missingId {\n      severity: info\n      code: \"mindmap.missing-id\"\n      message: (\"The node '\" + self.text + \"' had no ID in the file; it was given one, which is written with the next save.\")\n    }\n\n    constraint unnamedCentralTopic for Node {\n      label \"Named central topic\"\n      when self.parent == null\n      rule self.text.trim() != \"\"\n      severity warning\n      message (\"The map '\" + diagram.file + \"' has an unnamed central topic.\")\n      code: \"mindmap.unnamed-root\"\n      attribute: text\n    }\n\n    constraint keepCentralTopic for Node {\n      kind: delete\n      rule self.parent != null\n      message \"The root node cannot be removed.\"\n    }\n  }\n\n  reason atStart \"This node is already the first under its parent.\"\n\n  operation addChild \"Add child\" for Node {\n    doc \"Adds a node as the last child, then edits its text in place.\"\n    icon: \"mdi-subdirectory-arrow-right\"\n    shortcut: \"Insert\"\n    create Node { text: siblingName(self, \"Node\") } in self as added\n    select added\n    editLabel added { label: text }\n  }\n\n  operation addSibling \"Add sibling\" for Node {\n    doc \"Adds a node right after this one under the same parent, then edits its text in place.\"\n    icon: \"mdi-plus\"\n    shortcut: \"Enter\"\n    enabled self.parent != null\n    create Node { text: siblingName(self.parent, \"Node\") } in self.parent after self as added\n    select added\n    editLabel added { label: text }\n  }\n\n  operation promote \"Move up a level\" for Node {\n    doc \"Makes the node a sibling of its parent, placed right after it, with its whole branch.\"\n    shortcut: \"Ctrl+Left\"\n    enabled self.parent != null && self.parent.parent != null\n    reparent self to self.parent.parent after self.parent\n  }\n\n  operation moveFirst \"Move to the top of its branch\" for Node {\n    enabled self.parent != null\n    unavailable [{ when: (self.positionIn(self.parent.children) == 0), reason: atStart }]\n    reorder self before self.parent.children[0]\n  }\n\n  operation editNotes for Node {\n    label (self.notes != \"\" ? \"Edit notes\" : \"Add notes\")\n    param notes: text { label: \"Notes\" }\n    set self.notes = p.notes\n  }\n\n  operation toggleFold for Node {\n    doc \"Collapses or expands the branch for this viewer only: nothing is written and nothing lands on the undo history.\"\n    label (self.view.collapsed ? \"Expand\" : \"Collapse\")\n    shortcut: \"Space\"\n    enabled self.children.size() > 0\n    view self { collapsed: !self.view.collapsed }\n  }\n\n  /// The name for a new node under `parent`: `base`, else `base` and the first free number from 2.\n  fn siblingName(parent: Node, base: string) -> string {\n    let taken = parent.children.map(c, c.text)\n    if !(base in taken) {\n      return base\n    }\n    for i in range(2, 1000) limit 1000 {\n      let candidate = base + \" \" + string(i)\n      if !(candidate in taken) {\n        return candidate\n      }\n    }\n    fail \"No free name for a node under '\" + parent.text + \"'.\"\n  }\n\n  persistence {\n    ids: { strategy: \"uuid-v4\", prefix: \"ID_\", stable: true, missing: assign }\n    view: { store: [], viewer: [collapsed, viewport, selection], initial: { collapsed: (self.folded) }, revealExpands: true }\n  }\n\n  /// A Freeplane mind map: the `xml` family. Every construct ADP does not model is kept byte for byte.\n  binding freeplane family xml {\n    label \"Freeplane mind map\"\n    claims { extensions: [\".mm\"], origins: [\"freeplane/mindmap\"], marker: { pattern: r\"^<map[\\s>]\", lines: 5 } }\n    text { newline: lf }\n    header { line: r\"^<map[\\s>]\", required: true }\n\n    element Node as node at \"/map/**/node\" {\n      parent node slot children\n      id from attribute \"ID\"\n      attribute text from attribute \"TEXT\" {\n        override: { child: \"richcontent[@TYPE='NODE']\", text: true }\n        content: \"html-paragraphs\"\n      }\n      attribute notes from text {\n        child: \"richcontent[@TYPE='NOTE']\"\n        content: \"html-paragraphs\"\n        empty: remove\n      }\n      attribute link from attribute \"LINK\" { empty: remove }\n      attribute folded from attribute \"FOLDED\" { readOnly: \"Folding is a viewer's state and is never written to the map.\" }\n      attribute position from attribute \"POSITION\" { readOnly: \"The side follows Freeplane's layout and is kept as Freeplane wrote it.\" }\n      insert { place: \"last-child\", emit: \"<node TEXT=\\\"{text}\\\" ID=\\\"{id}\\\"/>\" }\n      remove {}\n    }\n\n    relation Branch as branch at \"/map/**/node/node\" {\n      source from parent \"ID\"\n      target from attribute \"ID\"\n      readOnly: \"A branch is the nesting of one node in another; move or remove the node instead.\"\n    }\n\n    template \"\"\"<map version=\"freeplane 1.11.5\">\n<node TEXT=\"{base}\" ID=\"{newid:node}\"/>\n</map>\n\"\"\"\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\npart of freeplane/mindmap\n\n// The mind map's notation, toolbox and layout, in a part of their own (ATD §5.2).\n\ncoordinates {\n  system canvas { kind: cartesian, x: { kind: linear, unit: px }, y: { kind: linear, unit: px }, orientation: y-down }\n  default canvas\n}\n\nnotation {\n  theme {\n    tokens: { color.surface: \"#FFFFFF\", color.border: \"#E2E8F0\", color.text: \"#0F172A\", color.primary: limegreen }\n    modes: { dark: { color.surface: \"#1E293B\", color.border: \"#334155\", color.text: \"#F1F5F9\" } }\n    defaultMode: light\n    followSystem: true\n  }\n  /// textWidth = characters × 14 × 0.55, a character being a UTF-16 code unit, so every host lays the map out alike.\n  textMetric: { kind: average, advance: 0.55, count: utf16, lineHeight: 1.4 }\n\n  style node {\n    fill: $color.surface\n    stroke: { color: $color.border, width: 1.5 }\n    font: { size: 14, color: $color.text }\n    padding: [6, 10]\n  }\n\n  node Node {\n    shape rect\n    style: node\n    size: {\n      width: (math.round(max(32.0, textWidth(self.text, 14.0) + 20.0) * 100.0) / 100.0)\n      height: (textHeight(1, 14.0) + 12.0)\n      resizable: false\n    }\n    label @text as text { editable: inline, position: center, wrap: none }\n    label ([self.notes != \"\" ? \"•\" : \"\", self.view.collapsed && self.children.size() > 0 ? \"⊕\" : \"\"].filter(s, s != \"\").join(\" \")) as indicators {\n      position: { anchor: [1, 0], align: end }\n    }\n    anchors: { mode: sides, sides: [left, right] }\n    container: { nesting: none, collapsible: true, highlightOnDrop: true }\n    state dropTarget { stroke: { color: $color.primary, width: 2.5, dash: [6, 3] } }\n    deletable: (self.parent != null)\n    doubleClick: editLabel\n  }\n\n  edge Branch {\n    line { stroke: { color: $color.border, width: 1.5 }, routing: bezier }\n    marker source none\n    marker target none\n    selectable: false\n    deletable: false\n    layer: belowNodes\n  }\n}\n\ntoolbox {\n  generic: { select: true, pan: true }\n  group mindmap \"Mind map\" {\n    tool node \"Node\" { kind: operation, operation: addChild, icon: \"mdi-card-plus-outline\", mode: drop }\n  }\n  context for Node {\n    placement: menu\n    tool \"Add child\" { kind: operation, operation: addChild, shortcut: \"Insert\" }\n    tool \"Add sibling\" { kind: operation, operation: addSibling, shortcut: \"Enter\", visible: (self.parent != null) }\n    tool \"Rename…\" { kind: editLabel, shortcut: \"F2\" }\n    tool { kind: operation, operation: toggleFold, label: (self.view.collapsed ? \"Expand\" : \"Collapse\"), visible: (self.children.size() > 0) }\n  }\n}\n\nlayout {\n  default mindmap\n  algorithm mindmap capability layout.twoSidedTree { spacing: 24, levelGap: 48 }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// Notes kept as a Markdown list: an editor whose text is the document, with an outline of the notes, folding by\n/// note, a preview, and a `bullets` binding that reads the notes under the heading `Notes` as a tree.\neditor example/notes version \"0.1.0\" {\n  label \"Notes\"\n  requires capability render.markdown@^1\n\n  model {\n    element Note {\n      attribute title: string required\n      attribute done: bool default false\n      attribute detail: text\n      contains Note ordered\n      labelAttribute: title\n    }\n  }\n\n  constraint titled for Note {\n    rule self.title.trim() != \"\"\n    severity warning\n    message \"A note needs a title.\"\n    code: \"notes.untitled\"\n  }\n\n  surface text {\n    files \"*.notes.md\"\n    tokens markdown\n    outline Note by title\n    fold Note\n    preview capability render.markdown { side: right }\n    fix closeNote \"Mark as done\" {\n      when !self.done\n      set self.done = true\n    }\n  }\n\n  binding notes family bullets {\n    label \"Notes\"\n    claims files \"*.notes.md\"\n    header { line: r\"^# \", required: false }\n    section notes \"Notes\" { caseInsensitive: true }\n\n    element Note as note line r\"^\\[(?<done>[ x])\\] (?<title>.+)$\" {\n      within notes\n      parent note\n      attribute title from group \"title\" { empty: refuse }\n      attribute done from group \"done\" { map: { \"x\": \"true\", \" \": \"false\" } }\n      attribute detail from continuation\n      insert { place: after-last, emit: \"- \\\\[{done}\\\\] {title}\" }\n      remove {}\n    }\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// A reading list, one row per book, with text and number fields and one view: DESL's smallest example\n/// (`minimal-table.des` and `minimal-table.fbl`) as a designer in ATD.\ndesigner example/reading-list version \"0.1.0\" {\n  label \"Reading list\"\n\n  model {\n    element Field {\n      attribute name: string required\n      attribute valueType: ValueType required\n      labelAttribute: name\n    }\n    element View {\n      attribute name: string required\n      labelAttribute: name\n    }\n    element Book {\n      contains Value ordered\n      contains Value as values\n    }\n    element Value {\n      attribute field: Field required\n      attribute text: text\n      attribute number: number\n    }\n    enum ValueType {\n      text { label: \"Text\" }\n      number { label: \"Number\" }\n    }\n  }\n\n  persistence {\n    ids: { strategy: \"uuid-v4\", encoding: base36, types: { Value: { strategy: derived, expression: (self.parent.id + \"/\" + self.field.id) } } }\n  }\n\n  constraint uniqueFieldNames for Field {\n    rule document.elementsOfType(\"Field\").filter(f, f.name == self.name).size() == 1\n    severity error\n    message \"Two fields have this name.\"\n    code: \"reading-list.duplicate-field-name\"\n  }\n\n  surface table {\n    columns Field { name: name, valueType: valueType }\n    rows Book\n    cells Value { column: field }\n    views View { name: name }\n    valueType text \"Text\" {\n      key: text\n      editor: text\n      comparisons: [is, contains]\n      sort: text\n      convert number parse\n    }\n    valueType number \"Number\" {\n      key: number\n      editor: number\n      comparisons: [equals, greater-than, less-than]\n      sort: number\n      convert text written-form\n    }\n  }\n\n  operation addBook \"New book\" for document {\n    create Book\n  }\n\n  binding yaml family yaml {\n    label \"Reading list\"\n    claims { extensions: [\".yaml\", \".yml\"], shared: true, marker: { rootKey: designer, value: \"example/reading-list\" }, origins: [\"example/reading-list\"] }\n    text { newline: lf, indent: 2 }\n    header { key: ded, value: \"0.1\", required: true }\n\n    element Field as field at \"/fields/*\" {\n      id from key \"id\"\n      attribute name from key \"name\" { empty: refuse }\n      attribute valueType from key \"type\" { empty: refuse }\n      insert { place: after-last, container: \"/fields\", keys: [id, name, type] }\n      remove { cascade: [value] }\n    }\n    element View as view at \"/views/*\" {\n      id from key \"id\"\n      attribute name from key \"name\" { empty: refuse }\n      insert { place: after-last, container: \"/views\", keys: [id, name] }\n      remove {}\n    }\n    element Book as book at \"/books/*\" {\n      id from key \"id\"\n      insert { place: after-last, container: \"/books\", create: { at: { under: \"/\" } }, keys: [id] }\n      remove {}\n    }\n    element Value as value at \"/books/*/values/*\" {\n      parent book slot values\n      attribute field from key \"field\" {\n        empty: refuse\n        references field by id\n      }\n      attribute text from key \"text\" { empty: remove }\n      attribute number from key \"number\" { empty: remove, number: shortest }\n      insert { place: after-last, container: \"values\", create: { at: { after: id } }, keys: [field, text, number] }\n      remove { container: remove-when-empty }\n    }\n\n    registration { createOnFirstPlacement: false }\n    template \"\"\"ded: \"0.1\"\ndesigner: example/reading-list\nfields:\n  - id: {newid:field}\n    name: Title\n    type: text\nviews:\n  - id: {newid:view}\n    name: All books\n\"\"\"\n  }\n\n  /// Every selected book, in one step: an operation of the selection, bound as `selection` (DESL section 8.1).\n  operation removeBooks \"Remove\" for selection {\n    for b in selection.filter(e, e.isA('Book')) limit 100000 {\n      delete b\n    }\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// A function with an action, called from a label: a label's expression is pure (ATD §12.7).\ndiagram example/count version \"0.1.0\" {\n  model {\n    element Counter {\n      attribute count: int default 0\n    }\n  }\n  notation {\n    node Counter { label (bump(self)) }\n  }\n  fn bump(counter: Counter) -> string {\n    set counter.count = counter.count + 1\n    return string(counter.count)\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// A grammar binding whose grammar is not LALR(1): `item` and `other` both reduce `NAME \";\"`, so at the end of the\n/// text the parser cannot tell which to reduce (FBL §4.9, ATD §11.9).\ndiagram example/grammar-conflict version \"0.1.0\" {\n  label \"Grammar conflict\"\n\n  model {\n    element Item {\n      attribute name: string required\n      labelAttribute: name\n    }\n  }\n\n  notation {\n    node Item {\n      shape rect\n      label @name\n    }\n  }\n\n  binding items family grammar {\n    label \"Items\"\n    claims { extensions: [\".items\"], origins: [\"example/grammar-conflict\"] }\n    body { kind: file, start: doc }\n\n    grammar {\n      doc: item*\n      item: NAME \";\"\n          | other\n      other: NAME \";\"\n      NAME: /[a-z]+/\n      WS: /[ \\n]+/\n      %ignore WS\n    }\n\n    element Item as item at \"/item\" {\n      attribute name from node \"NAME\"\n    }\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// A binding that reads an attribute the model does not declare: one finding, at the binding (story 1, scenario 5).\ndiagram example/tasks version \"0.1.0\" {\n  model {\n    element Task {\n      attribute title: string required\n    }\n  }\n  notation {\n    node Task { label @title }\n  }\n  binding tasks family yaml {\n    claims files \"*.tasks.yaml\"\n    element Task as task at \"/tasks/*\" {\n      id from key \"id\"\n      attribute title from key \"title\"\n      attribute owner from key \"owner\"\n    }\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// A constraint whose rule is not a bool (ATD §14.5).\ndiagram example/tasks version \"0.1.0\" {\n  model {\n    element Task {\n      attribute title: string required\n    }\n  }\n  constraint titled for Task {\n    rule self.title.size()\n    message \"A task needs a title.\"\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// A counter's mark is a `string` attribute of the document (DESL §5.3.5); `lastItem` is an `int`: one finding, at the\n/// setting `mark` (ATD §14.7).\ndesigner example/outline version \"0.1.0\" {\n  label \"Outline\"\n  model {\n    document {\n      attribute lastItem: int\n    }\n    element Item {\n      attribute title: string required\n      contains Item, Requirement ordered\n    }\n    element Requirement {\n      attribute title: string required\n    }\n  }\n  persistence {\n    ids: { types: { Item: { strategy: counter, prefix: \"ITEM-\", digits: 4, mark: lastItem } } }\n  }\n  surface hierarchy {\n    levels Item { title: title }\n    entries Requirement { title: title }\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// A designer may hold relations as values, never as relation types (ATD §14.4, the table of kinds).\ndesigner example/glossary version \"0.1.0\" {\n  label \"Glossary\"\n  model {\n    element Term {\n      attribute name: string required\n    }\n    relation Broader from Term to Term\n  }\n  surface table {\n    rows Term\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// An editor's surface is text: a canvas construct is refused at the construct (ATD §14.4).\neditor example/memo version \"0.1.0\" {\n  label \"Memo\"\n  model {\n    element Memo {\n      attribute text: text\n    }\n  }\n  surface text {\n    files \"*.memo\"\n  }\n  notation {\n    node Memo { shape rect }\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// A hierarchy's label attribute stands on every type its `on` names (DESL §10.1); `tags` is not an attribute of\n/// `Requirement`: one finding, at the `labels` member (ATD §14.7).\ndesigner example/outline version \"0.1.0\" {\n  label \"Outline\"\n  model {\n    element Item {\n      attribute title: string required\n      attribute tags: string many\n      contains Item, Requirement ordered\n    }\n    element Requirement {\n      attribute title: string required\n    }\n    element Tag {\n      attribute name: string required\n    }\n  }\n  surface hierarchy {\n    levels Item { title: title }\n    entries Requirement { title: title }\n    labels tags { on: [Item, Requirement], options: { type: Tag, name: name } }\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// A constraint that reads a host attribute by a name no `typeMap` entry declares: one finding, at the name (ATD §12.8).\ndiagram example/tasks version \"0.1.0\" {\n  model {\n    element Task {\n      attribute title: string required\n    }\n  }\n  notation {\n    node Task { label @title }\n  }\n  constraints {\n    constraint stored for Task {\n      rule hostAttribute(self, \"storedID\") != null\n      message \"A task is read with an id.\"\n    }\n  }\n  persistence {\n    format: fbl\n    typeMap: { Task: { as: Task, hostAttributes: [storedId] } }\n  }\n  binding tasks family yaml {\n    claims files \"*.tasks.yaml\"\n    element Task as task at \"/tasks/*\" {\n      id from key \"id\"\n      attribute title from key \"title\"\n      attribute storedId from key \"id\" { read: text readOnly: true }\n    }\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// The root of a description whose parts import each other in a cycle: reported once (ATD §5.3).\ndiagram example/cycle version \"0.1.0\" {\n  import \"import-cycle-b.atd\"\n  model {\n    element Node\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\npart of example/cycle\n\nimport \"import-cycle-a.atd\"\n\nnotation {\n  node Node { shape rect }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// A function with a path that neither returns nor fails (ATD §12.1).\ndiagram example/grade version \"0.1.0\" {\n  model {\n    element Score {\n      attribute value: int\n    }\n  }\n  fn grade(value: int) -> string {\n    if value >= 50 {\n      return \"pass\"\n    }\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// A root that imports a part of another tool type (ATD §5.2).\ndiagram example/one version \"0.1.0\" {\n  import \"part-of-other-origin.part.atd\"\n  model {\n    element Node\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\npart of example/two\n\nnotation {\n  node Node { shape rect }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// A recursion bound above the language's 64 frames (ATD §12.6).\ndiagram example/depth version \"0.1.0\" {\n  model {\n    element Node {\n      contains Node ordered\n    }\n  }\n  fn depth(node: Node) -> int recursion 100 {\n    if node.parent == null {\n      return 0\n    }\n    return depth(node.parent) + 1\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// A script that reads the clock: refused when it is checked, not when it runs (ATD §12.5).\ndiagram example/log version \"0.1.0\" {\n  model {\n    element Entry {\n      attribute stamp: string\n    }\n  }\n  operation stampIt \"Stamp\" for Entry {\n    set self.stamp = string(now())\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// What a registration keeps is a block every binding declares (DESL §5.5); the binding `outline` keeps no block\n/// `collapsed`: one finding, at the key (ATD §14.7).\ndesigner example/outline version \"0.1.0\" {\n  label \"Outline\"\n  model {\n    element Item {\n      attribute title: string required\n      attribute collapsed: bool default false\n      contains Item, Requirement ordered\n    }\n    element Requirement {\n      attribute title: string required\n      attribute collapsed: bool default false\n    }\n  }\n  persistence {\n    settings: { collapsed: { attribute: collapsed, of: [Item, Requirement] } }\n  }\n  surface hierarchy {\n    levels Item { title: title }\n    entries Requirement { title: title }\n    collapsed: collapsed\n  }\n  binding outline family bullets {\n    claims files \"*.outline.md\"\n    section items \"^Items$\"\n    element Item as item line \"^(?<id>ITEM-\\d+)[ \\t]+(?<title>.+)$\" {\n      within items\n      id from group \"id\"\n      parent item\n      attribute title from group \"title\" { empty: refuse }\n    }\n    element Requirement as requirement line \"^(?<id>REQ-\\d+)[ \\t]+(?<title>.+)$\" {\n      within items\n      id from group \"id\"\n      parent item\n      attribute title from group \"title\" { empty: refuse }\n    }\n    registration { blocks: { folded: { order: ordinal, keys: ids, history: false } } }\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// A setting its construct's schema does not have (ATD §14.6): DISL's Stroke has `width`, not `thickness`.\ndiagram example/boxes version \"0.1.0\" {\n  model {\n    element Box\n  }\n  notation {\n    node Box {\n      shape rect\n      stroke: { color: \"#333333\", thickness: 2 }\n    }\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// An attribute without its type: the finding names what was found and what was expected (ATD §15.3).\ndiagram example/broken version \"0.1.0\" {\n  model {\n    element Task {\n      attribute name required\n    }\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// A binding type the type map maps as unreadable keeps its entries out of the model, so its rule binds no attribute\n/// (DESL §5.2): one finding, at the attribute (ATD §14.7).\ndesigner example/outline version \"0.1.0\" {\n  label \"Outline\"\n  model {\n    element Item {\n      attribute title: string required\n      contains Item, Requirement ordered\n    }\n    element Requirement {\n      attribute title: string required\n    }\n  }\n  persistence {\n    typeMap: { Unreadable: { as: unreadable } }\n  }\n  surface hierarchy {\n    levels Item { title: title }\n    entries Requirement { title: title }\n  }\n  binding outline family bullets {\n    claims files \"*.outline.md\"\n    section items \"^Items$\"\n    element Item as item line \"^(?<id>ITEM-\\d+)[ \\t]+(?<title>.+)$\" {\n      within items\n      id from group \"id\"\n      parent item\n      attribute title from group \"title\" { empty: refuse }\n    }\n    element Requirement as requirement line \"^(?<id>REQ-\\d+)[ \\t]+(?<title>.+)$\" {\n      within items\n      id from group \"id\"\n      parent item\n      attribute title from group \"title\" { empty: refuse }\n    }\n    element Unreadable as unreadable-entry line \"^.*$\" {\n      within items\n      attribute title from text\n    }\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// A notation that labels a node with an attribute its type does not declare: the finding offers the closest names.\ndiagram example/tasks version \"0.1.0\" {\n  model {\n    element Task {\n      attribute title: string required\n      attribute tier: int\n    }\n  }\n  notation {\n    node Task { label @titel }\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// A rule whose parent names a rule the binding does not have.\ndiagram example/outline version \"0.1.0\" {\n  model {\n    element Item {\n      attribute text: string required\n      contains Item ordered\n    }\n  }\n  binding outline family yaml {\n    claims files \"*.outline.yaml\"\n    element Item as item at \"/items/*\" {\n      parent iten slot children\n      attribute text from key \"text\"\n    }\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// A capability that is not in the catalogue of ATD §13.\ndiagram example/tree version \"0.1.0\" {\n  requires capability layout.radialTree@^1\n  model {\n    element Node {\n      contains Node ordered\n    }\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// A notation for an element type the model does not declare.\ndiagram example/tasks version \"0.1.0\" {\n  model {\n    element Task {\n      attribute title: string required\n    }\n  }\n  notation {\n    node Tsak { shape rect }\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// A call of a function neither CEL's library nor the description declares.\ndiagram example/tasks version \"0.1.0\" {\n  model {\n    element Task {\n      attribute title: string required\n    }\n  }\n  constraint titled for Task {\n    rule nonBlank(self.title)\n    message \"A task needs a title.\"\n  }\n  fn notBlank(text: string) -> bool {\n    return text.trim() != \"\"\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// A constraint whose rule reads a field its type does not have: the finding is at the field and offers the closest\n/// names.\ndiagram example/tasks version \"0.1.0\" {\n  model {\n    element Task {\n      attribute title: string required\n      attribute done: bool default false\n    }\n  }\n  constraint titled for Task {\n    rule self.titel.trim() != \"\"\n    message \"A task needs a title.\"\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 0.1\n\n/// A node's notation that names a style the notation does not declare.\ndiagram example/tasks version \"0.1.0\" {\n  model {\n    element Task {\n      attribute title: string required\n    }\n  }\n  notation {\n    style card { fill: \"#FFFFFF\" }\n    node Task {\n      style: crad\n      label @title\n    }\n  }\n}\n",
+          "start": "start"
+        },
+        {
+          "input": "atd 9.4\n\ndiagram example/tasks version \"0.1.0\" {\n  model {\n    element Task\n  }\n}\n",
+          "start": "start"
+        }
+      ]
+    }
+  ]
+}
