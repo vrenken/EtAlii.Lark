@@ -39,3 +39,7 @@ Tree tree = parser.parse("Hello, World!");
 ```
 
 builds the library and runs the conformance suite (`src/test/java/etalii/lark/ConformanceTest.java`). Cases the port doesn't pass yet would be listed in `../conformance/known-failures/java.txt`; there are none.
+
+## Releasing
+
+`.github/workflows/release-maven.yml` publishes `etalii-lark` to Maven Central on the same `v*.*.*` tags as the other packages, once the repository variable `PUBLISH_MAVEN` is `true`; its header lists the namespace, token and signing key it needs. `./gradlew publishToMavenLocal` builds the same publication without signing it.
