@@ -1,17 +1,46 @@
 plugins {
     `java-library`
+    id("com.vanniktech.maven.publish") version "0.37.0"
 }
 
-group = "net.etalii"
-version = "0.1.0"
+// The release workflow passes the version (from the tag) and the verified Maven Central namespace.
+group = providers.gradleProperty("group").filter { it.isNotBlank() }.getOrElse("net.etalii")
+version = providers.gradleProperty("version").filter { it != "unspecified" }.getOrElse("0.1.0")
 
 repositories {
     mavenCentral()
 }
 
-java {
-    withSourcesJar()
-    withJavadocJar()
+mavenPublishing {
+    publishToMavenCentral()
+    // Signing only when a key is given, so that a local publishToMavenLocal works without one.
+    if (providers.gradleProperty("signingInMemoryKey").isPresent) {
+        signAllPublications()
+    }
+    coordinates(group.toString(), "etalii-lark", version.toString())
+    pom {
+        name = "EtAlii.Lark"
+        description = "A port of the Lark parsing toolkit (LALR(1)) to Java."
+        url = "https://github.com/vrenken/EtAlii.Lark"
+        licenses {
+            license {
+                name = "MIT"
+                url = "https://github.com/vrenken/EtAlii.Lark/blob/develop/LICENSE"
+            }
+        }
+        developers {
+            developer {
+                id = "vrenken"
+                name = "Peter Vrenken"
+                url = "https://github.com/vrenken"
+            }
+        }
+        scm {
+            url = "https://github.com/vrenken/EtAlii.Lark"
+            connection = "scm:git:https://github.com/vrenken/EtAlii.Lark.git"
+            developerConnection = "scm:git:ssh://git@github.com/vrenken/EtAlii.Lark.git"
+        }
+    }
 }
 
 tasks.withType<JavaCompile>().configureEach {
