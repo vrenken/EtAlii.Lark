@@ -77,7 +77,7 @@ test('conformance', () => {
   }
   console.log(`${cases.size} cases, ${failing} failing, ${problems.length} unexpected results`);
   expect(problems.join('\n\n')).toBe('');
-});
+}, 60_000); // The whole suite in one test: past vitest's 5 s default since the ADP grammars' cases.
 
 function errorName(e: unknown): string {
   return e instanceof LarkError ? e.larkName : `Exception:${e instanceof Error ? `${e.name}: ${e.message}` : String(e)}`;
