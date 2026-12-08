@@ -434,3 +434,7 @@ rust/target/
 typescript/dist/
 typescript/LICENSE
 typescript/THIRD-PARTY-NOTICES.md
+
+# Gradle (java/)
+java/.gradle/
+java/build/

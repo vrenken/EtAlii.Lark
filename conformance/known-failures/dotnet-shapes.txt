@@ -3,6 +3,10 @@
 # The shapes in the cases come from conformance/tools/shapes.py, which works on Lark's compiled grammar and is checked
 # against the trees Lark builds. The .NET generator reads the grammar text instead, and is coarser on these cases.
 # None of its shapes contradicts a tree in the cases: it never mistypes a child, it only types fewer of them.
+adp-0000  # .NET has no fixed shape (templates, recursive rules, nested repeats)
+adp-0001  # .NET has no fixed shape (templates, recursive rules, nested repeats)
+adp-0002  # .NET has no fixed shape (templates, recursive rules, nested repeats); different element names for merged alternatives
+adp-0003  # .NET has no fixed shape (templates, recursive rules, nested repeats)
 codegen-0004  # .NET makes x~n..m one repeated element
 codegen-0005  # .NET has no fixed shape (templates, recursive rules, nested repeats)
 codegen-0006  # .NET has no fixed shape (templates, recursive rules, nested repeats)
