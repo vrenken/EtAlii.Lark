@@ -63,12 +63,42 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: ./gradlew build -Pversion="$VERSION"
 
+      # The key is checked before Gradle reads it, so a secret that is empty, cut short or written with Windows line
+      # endings fails here with a message that says which, rather than as "Could not read PGP secret key".
+      - name: Check the signing key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          key="$RUNNER_TEMP/signing.asc"
+          printf '%s\n' "$SIGNING_KEY" | tr -d '\r' > "$key"
+          echo "The secret SIGNING_KEY has $(wc -l < "$key") lines."
+          if ! grep -q -- '-----BEGIN PGP PRIVATE KEY BLOCK-----' "$key" || ! grep -q -- '-----END PGP PRIVATE KEY BLOCK-----' "$key"; then
+            echo "::error::SIGNING_KEY is not an ASCII-armored private key (it needs the BEGIN and END PGP PRIVATE KEY BLOCK lines)."
+            exit 1
+          fi
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"; mkdir -p -m 700 "$GNUPGHOME"
+          if ! gpg --batch --pinentry-mode loopback --passphrase "$SIGNING_KEY_PASSWORD" --import "$key"; then
+            echo "::error::gpg could not import SIGNING_KEY."
+            exit 1
+          fi
+          echo test > "$RUNNER_TEMP/test.txt"
+          if ! gpg --batch --pinentry-mode loopback --passphrase "$SIGNING_KEY_PASSWORD" --detach-sign "$RUNNER_TEMP/test.txt"; then
+            echo "::error::SIGNING_KEY_PASSWORD does not unlock SIGNING_KEY."
+            exit 1
+          fi
+          {
+            echo 'ORG_GRADLE_PROJECT_signingInMemoryKey<<SIGNING_KEY_END'
+            cat "$key"
+            echo 'SIGNING_KEY_END'
+          } >> "$GITHUB_ENV"
+          rm -rf "$key" "$GNUPGHOME"
+
       - name: Publish
         env:
           VERSION: ${{ steps.version.outputs.version }}
           ORG_GRADLE_PROJECT_group: ${{ vars.MAVEN_GROUP }}
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
-          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: ./gradlew publishAndReleaseToMavenCentral -Pversion="$VERSION" --no-configuration-cache
